@@ -293,7 +293,7 @@ end
 
 ---Search through the memory for an array of bytes expressed as a hex string (where `?` can be used as wildcards: "FF 00 ? AA").
 ---If the target is not found in memory, an error will be raised.
----A cached address of `target` that still matches and starts in the range is returned without a scan; a found address is cached.
+---A cached address of `target` that still matches and starts in the range is returned without a scan; the address a whole-image scan finds is cached.
 ---@param target string the hex string to search for
 ---@param start number the starting address of the memory to start searching from
 ---@param stop number the last address at which a match may start
@@ -315,7 +315,8 @@ function core.AOBScan(target, start, stop)
     if not result then
         error(debug.traceback("AOB not found: " .. target))
     end
-    if data ~= nil then data.cache.AOB.store(target, result) end
+    -- Only a whole-image scan finds the first match, which a later ranged scan may reuse.
+    if data ~= nil and start == nil then data.cache.AOB.store(target, result) end
     return result
 end
 
