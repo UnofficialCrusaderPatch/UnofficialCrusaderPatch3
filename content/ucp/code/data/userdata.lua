@@ -7,9 +7,7 @@ local io = io
 local userdata = {}
 
 local _open = io._open
--- rename is only offered through the user data interface, inside an extension's own folder
 local _rename = io.rename
-io.rename = nil
 local USERDATA_SUBFOLDER = "ucp/userdata"
 
 local _, pResourceManager = utils.AOBExtract("A1 I( ? ? ? ? ) 89 46 74 33 C0 39 ? ? ? ? ? 7E 16")

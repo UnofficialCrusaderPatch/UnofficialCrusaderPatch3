@@ -235,18 +235,17 @@ local function checkAOB(target)
     if type(target) ~= "string" then error("invalid argument: " .. tostring(target)) end
     if target:len() < 2 then error("target AOB too short: " .. target) end
     if target:find("[^ %x%?]") then error("invalid AOB, only spaces, 0-9, A-F and ? are allowed: " .. target) end
+    if target:find("%?%?") then error("invalid AOB, a wildcard byte is a single ?: " .. target) end
     if not target:find("%x%x") and not target:find("%?") then error("target AOB has no bytes: " .. target) end
 end
 
----The bytes of `target` as RPS reads them: two hex digits are a byte and a single `?` any byte (false).
----RPS reads a longer run of `?` as a 00 byte.
+---The bytes of a checked `target`: two hex digits are a byte and `?` any byte (false).
 local function aobBytes(target)
     local bytes, i = {}, 1
     while i <= #target do
-        local wildcard = target:match("^%?+", i)
-        if wildcard ~= nil then
-            if #wildcard == 1 then bytes[#bytes + 1] = false else bytes[#bytes + 1] = 0 end
-            i = i + #wildcard
+        if target:sub(i, i) == "?" then
+            bytes[#bytes + 1] = false
+            i = i + 1
         elseif target:find("^%x%x", i) then
             bytes[#bytes + 1] = tonumber(target:sub(i, i + 1), 16)
             i = i + 2
